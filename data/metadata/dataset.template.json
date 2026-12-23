@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "dataset_name": "replace_with_dataset_name",
+  "records": [
+    {
+      "id": "img001",
+      "path": "data/raw/example.png",
+      "source": "self_captured",
+      "difficulty": "easy",
+      "evaluation_group": "simple",
+      "lighting": "uniform",
+      "shadow": "none",
+      "angle_bin": "frontal",
+      "background_complexity": "simple",
+      "tags": [],
+      "width": 1920,
+      "height": 1080,
+      "observation_method": "capture_record",
+      "notes": "촬영 당시 확인한 조건을 기록한다."
+    }
+  ]
+}
+

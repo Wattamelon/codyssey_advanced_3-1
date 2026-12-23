@@ -1,0 +1,30 @@
+{
+  "default_parameters": {
+    "blur_kernel": 5,
+    "canny_low": 50,
+    "canny_high": 150,
+    "min_contour_area_ratio": 0.1,
+    "polygon_epsilon_ratio": 0.03,
+    "adaptive_block_size": 21,
+    "adaptive_c": 10.0
+  },
+  "cases": [
+    {
+      "id": "cv19_003",
+      "tuned_parameters": {"blur_kernel": 3, "canny_low": 10, "canny_high": 40, "min_contour_area_ratio": 0.03, "polygon_epsilon_ratio": 0.03},
+      "human_observation": "후보는 생겼지만 문서가 아니라 이미지 프레임과 배경을 포함한 사각형을 선택해 실패했다."
+    },
+    {
+      "id": "cv19_008",
+      "tuned_parameters": {"blur_kernel": 3, "canny_low": 20, "canny_high": 60, "min_contour_area_ratio": 0.05, "polygon_epsilon_ratio": 0.03},
+      "human_observation": "낮은 Canny 임계값에서 영수증 전체 네 점이 올바르게 검출되어 조정 후 성공했다."
+    },
+    {
+      "id": "cv19_018",
+      "tuned_parameters": {"blur_kernel": 3, "canny_low": 20, "canny_high": 60, "min_contour_area_ratio": 0.1, "polygon_epsilon_ratio": 0.03},
+      "human_observation": "후보는 생겼지만 문서 외곽선이 아니라 이미지 프레임을 선택해 실패했다."
+    }
+  ],
+  "transfer_image_ids": ["cv19_003", "cv19_005", "cv19_008", "cv19_014", "cv19_018"]
+}
+

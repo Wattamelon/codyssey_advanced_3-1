@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OpenCV 문서 스캐너 미션 발표 및 평가용 시각자료">
+  <title>OpenCV 문서 스캐너 — 미션 발표 자료</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #edf3fa;
+      --text: #172033;
+      --muted: #61708a;
+      --line: #d9e2ef;
+      --primary: #1864d8;
+      --primary-2: #0c4da8;
+      --cyan: #0787a8;
+      --green: #15803d;
+      --orange: #c35a0a;
+      --red: #c83232;
+      --purple: #7352bf;
+      --shadow: 0 12px 30px rgba(31, 55, 88, .11);
+      --radius: 18px;
+      --max: 1180px;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c1320;
+      --surface: #131e2e;
+      --surface-2: #19283b;
+      --text: #edf4ff;
+      --muted: #a8b7ca;
+      --line: #2c3d53;
+      --primary: #65a3ff;
+      --primary-2: #9bc4ff;
+      --cyan: #56c8e5;
+      --green: #65cf83;
+      --orange: #ffae63;
+      --red: #ff8585;
+      --purple: #b69af6;
+      --shadow: 0 14px 34px rgba(0, 0, 0, .3);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 86px; }
+    body {
+      margin: 0;
+      font-family: Pretendard, "Noto Sans KR", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    button, input { font: inherit; }
+    a { color: var(--primary); }
+    img { display: block; max-width: 100%; }
+    code {
+      padding: .14rem .38rem;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--primary-2);
+    }
+    .progress-top {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 4px;
+      z-index: 100;
+      background: transparent;
+    }
+    .progress-top span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--cyan));
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(14px);
+    }
+    .topbar-inner {
+      width: min(var(--max), calc(100% - 32px));
+      min-height: 68px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--primary);
+      color: white;
+      font-size: 14px;
+      box-shadow: 0 7px 18px color-mix(in srgb, var(--primary) 28%, transparent);
+    }
+    .quick-nav {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .quick-nav::-webkit-scrollbar { display: none; }
+    .quick-nav a {
+      padding: 8px 10px;
+      border-radius: 9px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .quick-nav a:hover, .quick-nav a:focus-visible { background: var(--surface-2); color: var(--text); }
+    .toolbar { display: flex; gap: 8px; }
+    .icon-btn, .action-btn, .stage-btn {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      transition: transform .16s ease, border-color .16s ease, background .16s ease;
+    }
+    .icon-btn {
+      min-width: 40px;
+      min-height: 40px;
+      padding: 7px 10px;
+    }
+    .icon-btn:hover, .action-btn:hover, .stage-btn:hover { transform: translateY(-1px); border-color: var(--primary); }
+    .container { width: min(var(--max), calc(100% - 32px)); margin: 0 auto; }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 82px 0 64px;
+      background:
+        radial-gradient(circle at 88% 18%, color-mix(in srgb, var(--cyan) 22%, transparent), transparent 28%),
+        radial-gradient(circle at 12% 82%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 32%);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap: 42px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--line));
+      border-radius: 999px;
+      color: var(--primary-2);
+      background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+      font-weight: 750;
+      font-size: 13px;
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      max-width: 760px;
+      margin: 20px 0 18px;
+      font-size: clamp(38px, 6vw, 68px);
+      line-height: 1.08;
+      letter-spacing: -.045em;
+    }
+    .hero-lead { max-width: 720px; color: var(--muted); font-size: clamp(17px, 2vw, 21px); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 15px;
+      text-decoration: none;
+      font-weight: 750;
+    }
+    .action-btn.primary { border-color: var(--primary); background: var(--primary); color: white; }
+    .hero-visual {
+      position: relative;
+      min-height: 390px;
+      display: grid;
+      place-items: center;
+    }
+    .phone {
+      width: min(280px, 75vw);
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 34px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      transform: rotate(3deg);
+    }
+    .phone-screen {
+      overflow: hidden;
+      aspect-ratio: 3 / 4.4;
+      border-radius: 23px;
+      background: var(--surface-2);
+    }
+    .phone-screen img { width: 100%; height: 100%; object-fit: cover; }
+    .detect-box {
+      position: absolute;
+      inset: 16% 13% 17% 13%;
+      border: 3px solid #ff4f4f;
+      clip-path: polygon(9% 6%, 92% 0, 100% 91%, 0 100%);
+      filter: drop-shadow(0 0 5px rgba(255, 60, 60, .5));
+    }
+    .float-tag {
+      position: absolute;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      font-size: 13px;
+      font-weight: 750;
+    }
+    .float-tag.one { left: 0; top: 21%; }
+    .float-tag.two { right: 0; bottom: 20%; }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 44px;
+    }
+    .metric {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: color-mix(in srgb, var(--surface) 92%, transparent);
+    }
+    .metric strong { display: block; font-size: 29px; line-height: 1.15; letter-spacing: -.03em; }
+    .metric span { color: var(--muted); font-size: 13px; }
+    section { padding: 78px 0; }
+    section:nth-of-type(even) { background: color-mix(in srgb, var(--surface-2) 58%, transparent); }
+    .section-head {
+      display: grid;
+      grid-template-columns: .45fr 1fr;
+      gap: 32px;
+      margin-bottom: 34px;
+      align-items: start;
+    }
+    .section-no { color: var(--primary); font-size: 13px; font-weight: 850; letter-spacing: .09em; text-transform: uppercase; }
+    h2 { margin-bottom: 10px; font-size: clamp(28px, 4vw, 42px); line-height: 1.18; letter-spacing: -.035em; }
+    h3 { margin-bottom: 8px; font-size: 20px; line-height: 1.3; }
+    .section-desc { max-width: 760px; color: var(--muted); font-size: 17px; }
+    .grid-2, .grid-3, .grid-4 { display: grid; gap: 18px; }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 0 7px 20px color-mix(in srgb, var(--text) 6%, transparent);
+    }
+    .card-pad { padding: 22px; }
+    .card p:last-child { margin-bottom: 0; }
+    .soft { color: var(--muted); }
+    .tag {
+      display: inline-flex;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+    }
+    .mission-card .num {
+      width: 38px; height: 38px; display: grid; place-items: center;
+      margin-bottom: 16px; border-radius: 12px;
+      background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+      color: var(--primary); font-weight: 900;
+    }
+    .constraints { margin-top: 18px; padding: 18px 20px; border-left: 4px solid var(--orange); background: color-mix(in srgb, var(--orange) 8%, var(--surface)); border-radius: 0 14px 14px 0; }
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(120px, 1fr));
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 0 14px;
+    }
+    .pipe-step {
+      position: relative;
+      min-height: 142px;
+      padding: 16px 13px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+    }
+    .pipe-step:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -12px;
+      top: 50%;
+      z-index: 2;
+      color: var(--primary);
+      font-weight: 900;
+    }
+    .pipe-step b { display: block; margin-bottom: 6px; color: var(--primary-2); }
+    .pipe-step small { color: var(--muted); }
+    .stage-viewer { margin-top: 22px; overflow: hidden; }
+    .stage-tabs { display: flex; gap: 7px; padding: 14px; overflow-x: auto; border-bottom: 1px solid var(--line); }
+    .stage-btn { flex: 0 0 auto; padding: 8px 11px; }
+    .stage-btn[aria-pressed="true"] { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--surface)); color: var(--primary-2); font-weight: 800; }
+    .stage-content {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      min-height: 480px;
+    }
+    .stage-image { display: grid; place-items: center; min-height: 460px; padding: 22px; background: #111720; }
+    .stage-image img { max-height: 440px; object-fit: contain; border-radius: 8px; }
+    .stage-copy { padding: 30px; align-self: center; }
+    .stage-copy .why { margin-top: 20px; padding: 14px; border-radius: 12px; background: var(--surface-2); }
+    .concept-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .concept-card { padding: 22px; }
+    .concept-icon { font-size: 26px; margin-bottom: 12px; }
+    .formula {
+      margin: 14px 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      color: var(--primary-2);
+      font-family: Consolas, monospace;
+      font-size: 14px;
+      overflow-x: auto;
+    }
+    .sim-layout { display: grid; grid-template-columns: .8fr 1.2fr; gap: 20px; }
+    .control-card { padding: 22px; }
+    .control-row { margin-bottom: 22px; }
+    .control-row:last-child { margin-bottom: 0; }
+    .control-label { display: flex; justify-content: space-between; gap: 15px; margin-bottom: 7px; font-weight: 750; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+    .sim-result { display: grid; align-content: center; padding: 28px; }
+    .trade-row { display: grid; grid-template-columns: 110px 1fr 64px; gap: 10px; align-items: center; margin: 12px 0; }
+    .track { height: 12px; overflow: hidden; border-radius: 999px; background: var(--surface-2); }
+    .fill { height: 100%; border-radius: inherit; transition: width .22s ease; }
+    .fill.edge { background: var(--primary); }
+    .fill.noise { background: var(--orange); }
+    .fill.miss { background: var(--red); }
+    .sim-note { margin-top: 20px; padding: 14px; border-left: 4px solid var(--primary); background: var(--surface-2); border-radius: 0 10px 10px 0; }
+    .chart-wrap { padding: 24px; }
+    .bar-row { display: grid; grid-template-columns: 160px 1fr 62px; gap: 12px; align-items: center; margin: 15px 0; }
+    .bar-track { height: 28px; border-radius: 8px; background: var(--surface-2); overflow: hidden; }
+    .bar { height: 100%; min-width: 2px; background: linear-gradient(90deg, var(--primary), var(--cyan)); }
+    .bar.zero { width: 2px !important; background: var(--red); }
+    .bar-row strong { text-align: right; font-variant-numeric: tabular-nums; }
+    .result-callout { margin-top: 18px; padding: 18px; border-radius: 13px; background: color-mix(in srgb, var(--primary) 9%, var(--surface)); }
+    .case-card { overflow: hidden; }
+    .case-card img { width: 100%; aspect-ratio: 2.8 / 1; object-fit: cover; background: #141922; }
+    .case-body { padding: 20px; }
+    .case-title { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
+    .status { flex: 0 0 auto; padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 850; }
+    .status.good { color: var(--green); background: color-mix(in srgb, var(--green) 12%, var(--surface)); }
+    .status.warn { color: var(--orange); background: color-mix(in srgb, var(--orange) 12%, var(--surface)); }
+    .status.bad { color: var(--red); background: color-mix(in srgb, var(--red) 12%, var(--surface)); }
+    .compare-image { overflow: hidden; margin-top: 18px; }
+    .compare-image img { width: 100%; background: #121821; }
+    .dilemma {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      gap: 12px;
+      align-items: stretch;
+      margin-top: 22px;
+    }
+    .dilemma-node { padding: 20px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
+    .dilemma-arrow { display: grid; place-items: center; color: var(--primary); font-size: 28px; font-weight: 900; }
+    .timeline { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    .phase { position: relative; padding: 20px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
+    .phase b { display: block; margin-bottom: 6px; color: var(--primary); }
+    .benchmark { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; align-items: end; min-height: 220px; margin-top: 18px; }
+    .bench-col { text-align: center; }
+    .bench-bar { width: 74%; min-height: 4px; margin: 8px auto; border-radius: 10px 10px 3px 3px; background: var(--primary); }
+    .bench-col:nth-child(2) .bench-bar { background: var(--cyan); }
+    .bench-col:nth-child(3) .bench-bar { background: var(--green); }
+    .check-list { list-style: none; padding: 0; margin: 0; }
+    .check-list li { position: relative; padding: 10px 0 10px 30px; border-bottom: 1px solid var(--line); }
+    .check-list li:last-child { border-bottom: 0; }
+    .check-list li::before { content: "✓"; position: absolute; left: 2px; color: var(--green); font-weight: 950; }
+    .limitations { border-top: 5px solid var(--orange); }
+    details {
+      border-bottom: 1px solid var(--line);
+      padding: 13px 0;
+    }
+    details:last-child { border-bottom: 0; }
+    summary { font-weight: 800; color: var(--text); }
+    details p { margin: 10px 0 0; color: var(--muted); }
+    .speaker-note { margin-top: 18px; }
+    .speaker-note summary { color: var(--purple); }
+    .privacy {
+      margin-top: 24px;
+      padding: 16px 18px;
+      border: 1px solid color-mix(in srgb, var(--orange) 38%, var(--line));
+      border-radius: 13px;
+      background: color-mix(in srgb, var(--orange) 8%, var(--surface));
+    }
+    footer { padding: 48px 0 64px; border-top: 1px solid var(--line); }
+    .footer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    .link-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .link-list a { padding: 8px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); text-decoration: none; }
+    .back-top { display: inline-block; margin-top: 16px; }
+    @media (max-width: 900px) {
+      .quick-nav { display: none; }
+      .hero-grid, .section-head, .stage-content, .sim-layout { grid-template-columns: 1fr; }
+      .hero-visual { min-height: 320px; }
+      .metrics, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: 1fr 1fr; }
+      .stage-copy { padding: 22px; }
+      .timeline { grid-template-columns: repeat(2, 1fr); }
+      .dilemma { grid-template-columns: 1fr; }
+      .dilemma-arrow { transform: rotate(90deg); }
+    }
+    @media (max-width: 600px) {
+      .container, .topbar-inner { width: min(100% - 22px, var(--max)); }
+      .brand span:last-child { display: none; }
+      .hero { padding-top: 56px; }
+      .metrics, .grid-2, .grid-3, .grid-4, .concept-grid, .timeline, .footer-grid { grid-template-columns: 1fr; }
+      .metric { padding: 15px; }
+      section { padding: 56px 0; }
+      .bar-row { grid-template-columns: 108px 1fr 50px; }
+      .trade-row { grid-template-columns: 82px 1fr 48px; }
+      .stage-image { min-height: 330px; }
+      .case-card img { aspect-ratio: 1.8 / 1; }
+    }
+    @media print {
+      :root { --bg: #fff; --surface: #fff; --surface-2: #f3f5f8; --text: #111827; --muted: #4b5563; --line: #d1d5db; }
+      .topbar, .progress-top, .hero-actions, .stage-tabs, .sim-layout, .speaker-note { display: none !important; }
+      body { background: white; }
+      section, .hero { padding: 34px 0; break-inside: avoid; }
+      .card, .phone { box-shadow: none; }
+      .stage-content { display: block; min-height: 0; }
+      .stage-image { min-height: 0; }
+      a { color: inherit; text-decoration: none; }
+    }
+  </style>
+</head>
+<body id="top">
+  <div class="progress-top" aria-hidden="true"><span id="scrollProgress"></span></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top"><span class="brand-mark">CV</span><span>Document Scanner Mission</span></a>
+      <nav class="quick-nav" aria-label="발표 목차">
+        <a href="#mission">미션</a><a href="#pipeline">파이프라인</a><a href="#concepts">개념</a>
+        <a href="#results">결과</a><a href="#failures">실패 분석</a><a href="#process">진행 과정</a><a href="#qa">검증</a>
+      </nav>
+      <div class="toolbar">
+        <button class="icon-btn" id="themeButton" type="button" aria-label="색상 테마 전환">◐</button>
+        <button class="icon-btn" type="button" onclick="window.print()" aria-label="인쇄 또는 PDF 저장">⎙</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <span class="eyebrow">OpenCV · NumPy · Rule-based Vision</span>
+            <h1>사진 속 문서를<br>스캔본으로 바꾸는 과정</h1>
+            <p class="hero-lead">이미지 배열과 엣지부터 사각형 검출, 투시 변환, 실패 분석까지 직접 구현하고 20장 데이터로 검증한 문서 스캐너 프로젝트입니다.</p>
+            <div class="hero-actions">
+              <a class="action-btn primary" href="#pipeline">처리 과정 보기</a>
+              <a class="action-btn" href="README.md">README 열기</a>
+              <a class="action-btn" href="reports/concepts_guide.md">상세 개념 문서</a>
+            </div>
+          </div>
+          <div class="hero-visual" aria-label="비스듬한 문서 사진에서 사각형을 찾는 예시">
+            <div class="phone">
+              <div class="phone-screen">
+                <img src="outputs/evaluation/items/cv19_005/01_original.png" alt="스마트폰으로 촬영한 서비스 이용 신청서">
+                <div class="detect-box" aria-hidden="true"></div>
+              </div>
+            </div>
+            <span class="float-tag one">① 경계 검출</span>
+            <span class="float-tag two">② 정면 보정</span>
+          </div>
+        </div>
+        <div class="metrics" aria-label="프로젝트 핵심 수치">
+          <div class="metric"><strong>20장</strong><span>표준 테스트 이미지</span></div>
+          <div class="metric"><strong>35%</strong><span>전체 엄격 성공률 · 7/20</span></div>
+          <div class="metric"><strong>47개</strong><span>최종 자동 테스트 통과</span></div>
+          <div class="metric"><strong>10단계</strong><span>Phase 00~09 완료</span></div>
+        </div>
+      </div>
+    </div>
+
+    <section id="mission">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-no">01 · Mission</div>
+          <div><h2>무엇을 만들었고, 왜 어려운가?</h2><p class="section-desc">비스듬하게 촬영한 문서에서 실제 종이의 네 모서리를 찾고 정면 스캔본처럼 펴는 것이 핵심입니다. 현실의 사진에는 문서가 아닌 강한 사각형과 조명 변화가 함께 존재합니다.</p></div>
+        </div>
+        <div class="grid-3">
+          <article class="card card-pad mission-card"><div class="num">1</div><h3>문서 경계 검출</h3><p class="soft">책상·글자·표·그림자 엣지 사이에서 문서 전체를 나타내는 닫힌 사각형을 선택합니다.</p></article>
+          <article class="card card-pad mission-card"><div class="num">2</div><h3>기하 왜곡 보정</h3><p class="soft">순서가 뒤섞인 네 점을 정렬하고 호모그래피로 비스듬한 사각형을 직사각형으로 변환합니다.</p></article>
+          <article class="card card-pad mission-card"><div class="num">3</div><h3>읽기 좋은 결과 생성</h3><p class="soft">지역별 조명 차이를 고려한 적응형 이진화로 흑백 스캔본을 만듭니다.</p></article>
+        </div>
+        <div class="constraints"><strong>프로젝트 제약:</strong> 딥러닝 프레임워크, 완성형 OCR, 외부 기하 정렬 라이브러리를 사용하지 않고 OpenCV와 NumPy 기반 규칙을 직접 구현했습니다.</div>
+        <details class="speaker-note"><summary>발표자 노트 — 이 장에서 강조할 말</summary><p>“단순히 사진을 자르는 문제가 아니라, 문서가 어디인지 판단하는 인식 문제와 비스듬한 평면을 펴는 기하 문제를 함께 해결했습니다.”</p></details>
+      </div>
+    </section>
+
+    <section id="dataset">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-no">02 · Dataset</div>
+          <div><h2>쉬운 조건 5장, 어려운 조건 15장</h2><p class="section-desc">전체 평균만 보지 않고 단순 배경, 그림자, 강한 원근, 복잡 배경으로 나누어 어떤 환경에서 규칙이 무너지는지 확인했습니다.</p></div>
+        </div>
+        <div class="grid-2">
+          <div class="card card-pad">
+            <h3>데이터 구성</h3>
+            <ul class="check-list">
+              <li>PNG 원본 이미지 20장</li>
+              <li>easy 5장 / hard 15장</li>
+              <li>평가 그룹별 5장</li>
+              <li>경로·크기·중복·메타데이터 무결성 검증</li>
+            </ul>
+          </div>
+          <div class="card card-pad">
+            <h3>밝기 분석에서 보인 차이</h3>
+            <div class="grid-2">
+              <div><span class="tag">쉬운 이미지</span><p><strong style="font-size:28px">208.31</strong><br><span class="soft">평균 밝기</span></p><p><strong>3.81%</strong> 어두운 픽셀</p></div>
+              <div><span class="tag">어려운 이미지</span><p><strong style="font-size:28px">144.45</strong><br><span class="soft">평균 밝기</span></p><p><strong>18.29%</strong> 어두운 픽셀</p></div>
+            </div>
+          </div>
+        </div>
+        <figure class="card compare-image">
+          <img src="outputs/eda/difficulty_histograms.png" alt="쉬운 이미지와 어려운 이미지의 정규화 밝기 히스토그램 비교">
+          <figcaption class="card-pad soft">쉬운/어려운 이미지의 밝기 분포 비교. 히스토그램은 전체 밝기 경향을 보여주지만 픽셀의 위치 정보까지 설명하지는 않습니다.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="pipeline">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-no">03 · Pipeline</div>
+          <div><h2>입력 사진이 스캔본이 되기까지</h2><p class="section-desc">각 단계는 다음 단계의 입력을 만듭니다. 최종 결과가 나쁘다면 결과만 보지 말고 어느 단계에서 문서 정보가 사라졌는지 역추적해야 합니다.</p></div>
+        </div>
+        <div class="pipeline" aria-label="문서 스캐너 처리 흐름">
+          <div class="pipe-step"><b>Original</b><small>BGR 원본과 입력 유효성 검사</small></div>
+          <div class="pipe-step"><b>Gray</b><small>색을 밝기 정보 한 채널로 축소</small></div>
+          <div class="pipe-step"><b>Blur</b><small>Gaussian으로 작은 노이즈 억제</small></div>
+          <div class="pipe-step"><b>Canny</b><small>밝기가 급변하는 경계 추출</small></div>
+          <div class="pipe-step"><b>Contour</b><small>닫힌 4점 볼록 윤곽선 선택</small></div>
+          <div class="pipe-step"><b>Warp</b><small>네 점을 직사각형에 투영</small></div>
+          <div class="pipe-step"><b>Final</b><small>적응형 이진화로 흑백 변환</small></div>
+        </div>
+        <div class="card stage-viewer">
+          <div class="stage-tabs" role="group" aria-label="처리 단계 선택">
+            <button class="stage-btn" type="button" data-stage="original" aria-pressed="true">1. 원본</button>
+            <button class="stage-btn" type="button" data-stage="gray" aria-pressed="false">2. Grayscale</button>
+            <button class="stage-btn" type="button" data-stage="blur" aria-pressed="false">3. Gaussian</button>
+            <button class="stage-btn" type="button" data-stage="edge" aria-pressed="false">4. Canny</button>
+            <button class="stage-btn" type="button" data-stage="contour" aria-pressed="false">5. Contour</button>
+            <button class="stage-btn" type="button" data-stage="warp" aria-pressed="false">6. Perspective</button>
+            <button class="stage-btn" type="button" data-stage="final" aria-pressed="false">7. Final</button>
+          </div>
+          <div class="stage-content" aria-live="polite">
+            <div class="stage-image"><img id="stageImage" src="outputs/evaluation/items/cv19_005/01_original.png" alt="원본 입력 이미지"></div>
+            <div class="stage-copy">
+              <span class="tag" id="stageTag">INPUT</span>
+              <h3 id="stageTitle">원본 이미지</h3>
+              <p id="stageDescription" class="soft">스마트폰으로 촬영한 BGR 이미지입니다. 문서 외에도 배경과 원근 왜곡이 포함되어 있습니다.</p>
+              <div class="why"><strong>확인 포인트</strong><br><span id="stageCheck">문서 전체가 프레임 안에 있고 네 모서리를 추정할 단서가 있는지 봅니다.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="concepts">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-no">04 · Core Concepts</div>
+          <div><h2>알고리즘을 이해하는 여섯 개의 핵심</h2><p class="section-desc">함수 이름보다 “입력이 무엇이고 출력이 무엇이며 어떤 가정이 들어 있는가”를 설명할 수 있어야 합니다.</p></div>
+        </div>
+        <div class="concept-grid">
+          <article class="card concept-card"><div class="concept-icon">▦</div><h3>이미지 배열</h3><p class="soft">이미지는 <code>(높이, 너비, 채널)</code>의 uint8 배열입니다. OpenCV는 RGB가 아닌 BGR 순서를 사용하고 좌표 원점은 왼쪽 위입니다.</p><div class="formula">Gray ≈ 0.114B + 0.587G + 0.299R</div></article>
+          <article class="card concept-card"><div class="concept-icon">⌗</div><h3>컨볼루션과 Gaussian</h3><p class="soft">작은 커널을 이동시키며 주변 픽셀의 가중합을 계산합니다. 작은 잡음을 줄이지만 너무 강하면 문서 경계까지 흐려집니다.</p><div class="formula">O(y,x) = ΣΣ I(y+i,x+j)K(i,j)</div></article>
+          <article class="card concept-card"><div class="concept-icon">⌁</div><h3>Canny 엣지</h3><p class="soft">기울기 크기와 방향을 구한 뒤, 강한 엣지에 연결된 약한 엣지만 유지합니다. 낮은 임계값은 민감하지만 배경 엣지도 늘립니다.</p><div class="formula">magnitude = √(Gx² + Gy²)</div></article>
+          <article class="card concept-card"><div class="concept-icon">⬡</div><h3>윤곽선과 사각형 근사</h3><p class="soft">윤곽선을 면적순으로 검사하고 둘레의 3% 오차로 단순화합니다. 꼭짓점 4개·볼록·면적 10% 이상인 후보를 선택합니다.</p><div class="formula">epsilon = 0.03 × perimeter</div></article>
+          <article class="card concept-card"><div class="concept-icon">⌑</div><h3>호모그래피</h3><p class="soft">원본 사각형 네 점을 목적지 직사각형 네 점에 대응시킵니다. 네 점의 순서가 틀리면 결과가 뒤집히거나 꼬입니다.</p><div class="formula">s·p′ = H·p</div></article>
+          <article class="card concept-card"><div class="concept-icon">◩</div><h3>적응형 이진화</h3><p class="soft">전체에 하나의 임계값을 쓰지 않고 각 픽셀 주변의 Gaussian 평균에서 C를 빼 지역 임계값을 정합니다.</p><div class="formula">T(x,y) = local Gaussian mean − C</div></article>
+        </div>
+        <details class="speaker-note"><summary>발표자 노트 — 자주 받는 질문</summary><p>“왜 딥러닝을 쓰지 않았나요?” → 이 미션은 영상처리 원리와 규칙 기반 한계를 직접 경험하는 것이 목표였고, 딥러닝 사용이 제한되었습니다. 실패 결과를 통해 오히려 학습 기반 접근이 필요한 이유를 구체적으로 설명할 수 있었습니다.</p></details>
+      </div>
+    </section>
+
+    <section id="parameters">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-no">05 · Parameter Lab</div>
+          <div><h2>파라미터를 바꾸면 무엇이 달라질까?</h2><p class="section-desc">아래 도구는 실제 이미지를 재처리하는 것이 아니라, 값 변화의 일반적인 방향성을 설명하기 위한 발표용 개념 시뮬레이터입니다.</p></div>
+        </div>
+        <div class="sim-layout">
+          <div class="card control-card">
+            <div class="control-row"><div class="control-label"><label for="blurRange">Blur kernel</label><output id="blurValue">5</output></div><input id="blurRange" type="range" min="1" max="15" step="2" value="5"></div>
+            <div class="control-row"><div class="control-label"><label for="cannyRange">Canny 민감도</label><output id="cannyValue">중간 · 50/150</output></div><input id="cannyRange" type="range" min="1" max="5" step="1" value="3"></div>
+            <div class="control-row"><div class="control-label"><label for="areaRange">최소 면적 비율</label><output id="areaValue">10%</output></div><input id="areaRange" type="range" min="3" max="30" step="1" value="10"></div>
+            <div class="control-row"><div class="control-label"><label for="epsilonRange">근사 허용 오차</label><output id="epsilonValue">3%</output></div><input id="epsilonRange" type="range" min="1" max="8" step="1" value="3"></div>
+          </div>
+          <div class="card sim-result" aria-live="polite">
+            <h3>예상되는 경향</h3>
+            <div class="trade-row"><span>경계 보존</span><div class="track"><div class="fill edge" id="edgeFill"></div></div><strong id="edgeText">보통</strong></div>
+            <div class="trade-row"><span>배경 엣지</span><div class="track"><div class="fill noise" id="noiseFill"></div></div><strong id="noiseText">보통</strong></div>
+            <div class="trade-row"><span>작은 문서 누락</span><div class="track"><div class="fill miss" id="missFill"></div></div><strong id="missText">낮음</strong></div>
+            <div class="sim-note" id="simNote">기본값은 노이즈 억제와 문서 경계 보존 사이의 출발점입니다. 이미지 조건에 따라 최적값은 달라집니다.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="results">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-no">06 · Evaluation</div>
+          <div><h2>20장 평가: 단순 조건과 어려운 조건의 격차</h2><p class="section-desc">자동으로 네 점을 반환했는지가 아니라, 사람이 최종 오버레이와 스캔본을 확인해 문서 전체가 올바르게 검출됐는지 판정했습니다. 부분 성공은 엄격 성공률에서 실패로 계산했습니다.</p></div>
+        </div>
+        <div class="grid-2">
+          <div class="card chart-wrap">
+            <h3>조건별 엄격 성공률</h3>
+            <div class="bar-row"><span>전체</span><div class="bar-track"><div class="bar" style="width:35%"></div></div><strong>35%</strong></div>
+            <div class="bar-row"><span>단순 배경</span><div class="bar-track"><div class="bar" style="width:80%"></div></div><strong>80%</strong></div>
+            <div class="bar-row"><span>그림자</span><div class="bar-track"><div class="bar zero" style="width:0%"></div></div><strong>0%</strong></div>
+            <div class="bar-row"><span>강한 원근</span><div class="bar-track"><div class="bar" style="width:20%"></div></div><strong>20%</strong></div>
+            <div class="bar-row"><span>복잡 배경</span><div class="bar-track"><div class="bar" style="width:40%"></div></div><strong>40%</strong></div>
+          </div>
+          <div class="card card-pad">
+            <h3>자동 상태와 사람 판정의 차이</h3>
+            <p><strong>자동 검출:</strong> 8장은 네 점 후보를 만들어 <code>success</code>, 12장은 <code>document_not_found</code>였습니다.</p>
+            <p><strong>사람 검수:</strong> 실제 성공 7장, 부분 성공 1장, 실패 12장이었습니다.</p>
+            <div class="result-callout"><strong>핵심 해석</strong><br>알고리즘이 사각형을 찾았다는 사실은 실제 문서 전체를 찾았다는 뜻이 아닙니다. 내부 표나 이미지 프레임도 완벽한 사각형일 수 있습니다.</div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:18px">
+          <article class="card case-card"><img src="outputs/evaluation/review_sheets/cv19_005_review.png" alt="문서 전체를 올바르게 검출한 성공 리뷰 시트"><div class="case-body"><div class="case-title"><h3>성공 사례 · cv19_005</h3><span class="status good">SUCCESS</span></div><p class="soft">밝고 단순한 배경에서 외곽선이 연속적이고 문서가 이미지의 큰 영역을 차지해 전체 문서를 정확히 선택했습니다.</p></div></article>
+          <article class="card case-card"><img src="outputs/evaluation/review_sheets/cv19_001_review.png" alt="문서 내부 표를 잘못 선택한 부분 성공 리뷰 시트"><div class="case-body"><div class="case-title"><h3>부분 성공 · cv19_001</h3><span class="status warn">PARTIAL</span></div><p class="soft">자동 상태는 성공이지만 문서 전체가 아닌 내부 표를 선택했습니다. “가장 큰 적합 사각형” 규칙의 한계를 보여줍니다.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="failures">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-no">07 · Failure Analysis</div>
+          <div><h2>실패를 고치려다 다른 이미지가 망가지는 이유</h2><p class="section-desc">세 실패 사례에 맞춘 파라미터를 교차 적용해 “한 이미지의 최적값이 전체의 최적값은 아니다”라는 파라미터 딜레마를 확인했습니다.</p></div>
+        </div>
+        <div class="grid-3">
+          <article class="card card-pad"><span class="status bad">cv19_003</span><h3 style="margin-top:12px">구김 + 복잡한 책상</h3><p class="soft">경계가 직선·폐곡선이라는 가정이 약해지고 배경 물체의 엣지가 경쟁합니다.</p></article>
+          <article class="card card-pad"><span class="status bad">cv19_008</span><h3 style="margin-top:12px">작고 회전된 영수증</h3><p class="soft">기본값에서는 약한 경계를 놓쳤지만 Canny와 면적 기준을 낮추자 복구됐습니다.</p></article>
+          <article class="card card-pad"><span class="status bad">cv19_018</span><h3 style="margin-top:12px">강한 그림자</h3><p class="soft">낮은 임계값은 실제 문서 대신 이미지 프레임을 강한 사각형으로 선택했습니다.</p></article>
+        </div>
+        <figure class="card compare-image">
+          <img src="outputs/parameter_experiments/cv19_008_default_vs_tuned.png" alt="cv19_008 기본 파라미터와 조정 파라미터 비교">
+          <figcaption class="card-pad soft">cv19_008: 기본값에서는 미검출, 조정 후 문서 검출. 그러나 같은 낮은 기준은 다른 장면에서 거짓 양성을 증가시켰습니다.</figcaption>
+        </figure>
+        <div class="dilemma" aria-label="파라미터 딜레마 흐름">
+          <div class="dilemma-node"><strong>임계값 낮춤</strong><p class="soft">약한 영수증 경계를 더 많이 보존</p></div>
+          <div class="dilemma-arrow">→</div>
+          <div class="dilemma-node"><strong>cv19_008 복구</strong><p class="soft">대상 이미지에서는 성공</p></div>
+          <div class="dilemma-arrow">→</div>
+          <div class="dilemma-node"><strong>다른 이미지 오검출</strong><p class="soft">그림자·프레임·배경 엣지도 함께 증가</p></div>
+        </div>
+        <details class="speaker-note"><summary>발표자 노트 — 규칙 기반 한계의 결론</summary><p>“규칙 기반 방식은 설명 가능하고 빠르지만, 조명·배경·원근·가림이 함께 변하면 규칙 간 충돌이 생깁니다. 이 실패가 데이터에서 문서의 공통 특징을 학습하는 접근이 필요한 이유입니다.”</p></details>
+      </div>
+    </section>
+
+    <section id="process">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-no">08 · Build Process</div>
+          <div><h2>Phase 00부터 09까지 진행한 미션</h2><p class="section-desc">먼저 요구사항과 데이터 계약을 고정하고, 작은 처리 단계부터 검증한 뒤 GUI·평가·보고서·선택 기능·최종 QA로 확장했습니다.</p></div>
+        </div>
+        <div class="timeline">
+          <article class="phase"><b>Phase 00</b><h3>요구사항·뼈대</h3><p class="soft">패키지, 설정, 추적표, 가상환경</p></article>
+          <article class="phase"><b>Phase 01</b><h3>데이터·메타데이터</h3><p class="soft">20장 경로, 조건, 중복 검증</p></article>
+          <article class="phase"><b>Phase 02</b><h3>EDA</h3><p class="soft">밝기, 히스토그램, 난이도 비교</p></article>
+          <article class="phase"><b>Phase 03</b><h3>전처리·엣지</h3><p class="soft">Gray, Gaussian, Canny</p></article>
+          <article class="phase"><b>Phase 04</b><h3>검출·투시</h3><p class="soft">Contour, 네 점, warp, 이진화</p></article>
+          <article class="phase"><b>Phase 05</b><h3>대화형 GUI</h3><p class="soft">트랙바, 단계별 창, 안전 저장</p></article>
+          <article class="phase"><b>Phase 06</b><h3>20장 평가</h3><p class="soft">사람 라벨, 조건별 성공률, 조정</p></article>
+          <article class="phase"><b>Phase 07</b><h3>최종 분석</h3><p class="soft">실패 근거와 규칙 기반 한계</p></article>
+          <article class="phase"><b>Phase 08</b><h3>선택 기능</h3><p class="soft">NumPy, PDF, 웹캠, 종횡비</p></article>
+          <article class="phase"><b>Phase 09</b><h3>통합 QA</h3><p class="soft">재현, 링크, 수치, 경로, 47 테스트</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="optional">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-no">09 · Bonus Features</div>
+          <div><h2>원리 이해와 사용성을 위한 확장</h2><p class="section-desc">필수 파이프라인을 바꾸지 않고 독립 모듈로 네 가지 선택 기능을 추가했습니다.</p></div>
+        </div>
+        <div class="grid-2">
+          <div class="card card-pad">
+            <h3>NumPy Gaussian 성능 비교</h3>
+            <p class="soft">256×192, 5×5 커널, 3회 중앙값. 출력 최대 오차는 OpenCV 대비 1이었습니다.</p>
+            <div class="benchmark" aria-label="Gaussian blur 구현별 실행 시간">
+              <div class="bench-col"><strong>139.593ms</strong><div class="bench-bar" style="height:180px"></div><span>이중 루프</span></div>
+              <div class="bench-col"><strong>2.138ms</strong><div class="bench-bar" style="height:34px"></div><span>벡터화</span></div>
+              <div class="bench-col"><strong>0.057ms</strong><div class="bench-bar" style="height:5px"></div><span>OpenCV</span></div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <article class="card card-pad"><h3>종횡비 자동 보정</h3><p class="soft">마주 보는 변 중 긴 길이로 출력 폭과 높이를 계산하고 가로·세로·강한 원근 테스트를 추가했습니다.</p></article>
+            <article class="card card-pad"><h3>PDF 내보내기</h3><p class="soft">이미지 비율, A4 방향, 여백을 보존하는 다중 페이지 PDF를 생성하고 구조를 재검증합니다.</p></article>
+            <article class="card card-pad"><h3>웹캠 모드</h3><p class="soft">실시간 윤곽선 표시, <code>s</code> 저장, <code>q</code> 종료와 카메라 자원 해제를 구현했습니다.</p></article>
+            <article class="card card-pad"><h3>안전한 저장</h3><p class="soft">한글 경로를 지원하고 GUI·웹캠 결과는 시각과 순번을 붙여 덮어쓰기를 방지합니다.</p></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="qa">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-no">10 · Quality Assurance</div>
+          <div><h2>“작동한다”를 어떻게 확인했는가?</h2><p class="section-desc">합성 이미지 단위 테스트만이 아니라 실제 한글 경로, 20장 재평가, 실제 HighGUI 시작, 보고서 링크와 수치까지 교차 확인했습니다.</p></div>
+        </div>
+        <div class="grid-3">
+          <div class="card card-pad"><h3>47개 자동 테스트</h3><ul class="check-list"><li>입력·전처리·Canny</li><li>좌표 24개 순열과 퇴화 입력</li><li>PDF·웹캠 모의 장치</li><li>손상 PNG 오류 경로</li></ul></div>
+          <div class="card card-pad"><h3>재현 검증</h3><ul class="check-list"><li>EDA 통계 해시 일치</li><li>20장 평가 핵심 필드 차이 0</li><li>리뷰 시트 20장</li><li>실패 비교 이미지 3장</li></ul></div>
+          <div class="card card-pad"><h3>제약 준수</h3><ul class="check-list"><li>딥러닝 프레임워크 없음</li><li>완성형 OCR 없음</li><li>외부 기하 정렬 라이브러리 없음</li><li>개인 절대 경로 하드코딩 없음</li></ul></div>
+        </div>
+        <div class="grid-2" style="margin-top:18px">
+          <div class="card card-pad limitations"><h3>알려진 한계</h3><ul><li>표본이 20장, 그룹당 5장으로 작음</li><li>꼭짓점 IoU·픽셀 오차 정답이 없어 기하 정확도 미측정</li><li>사람 검수자 1명, 검수자 간 일치도 미측정</li><li>네 점만으로 문서 내용의 상하 방향은 판단하지 못함</li><li>실제 웹캠 장치 권한과 프레임 속도는 수동 확인 필요</li></ul></div>
+          <div class="card card-pad"><h3>다음 개선 방향</h3><ul><li>여러 후보를 만든 뒤 품질 점수로 순위화</li><li>선분 기반 외곽선 복원과 방향 추정</li><li>문서 마스크 분할 또는 꼭짓점 회귀</li><li>더 큰 데이터와 독립 학습·검증·테스트 분리</li><li>그림자·반사·원근·가림 데이터 증강</li></ul></div>
+        </div>
+        <div class="privacy"><strong>외부 발표 주의:</strong> 예시 이미지에는 이름·연락처·거래 정보처럼 보이는 문자열이 있습니다. 공개 범위에 따라 이미지 마스킹 여부를 확인하세요.</div>
+      </div>
+    </section>
+
+    <section id="questions">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-no">11 · Q&amp;A</div>
+          <div><h2>평가자가 물을 만한 질문</h2><p class="section-desc">질문을 클릭하면 답변의 핵심을 볼 수 있습니다. 설명할 때는 개념과 실제 프로젝트 결과를 함께 연결하세요.</p></div>
+        </div>
+        <div class="card card-pad">
+          <details><summary>왜 Gaussian blur를 Canny 전에 적용했나요?</summary><p>노이즈·종이 질감·작은 글자도 밝기 변화이므로 그대로 두면 엣지가 너무 많아집니다. Blur로 작은 고주파 변화를 줄여 문서 외곽선을 상대적으로 강조했습니다. 다만 너무 큰 커널은 약한 외곽선도 지웁니다.</p></details>
+          <details><summary>Canny 임계값을 낮추면 무조건 검출률이 좋아지나요?</summary><p>약한 문서 경계를 살릴 수 있지만 배경 무늬, 그림자, 글자 엣지도 늘어납니다. cv19_008은 복구됐지만 다른 이미지에서 프레임 오검출이 발생했습니다.</p></details>
+          <details><summary>자동 success가 8장인데 실제 성공은 왜 7장인가요?</summary><p>자동 success는 볼록한 네 점을 찾아 변환까지 수행했다는 뜻입니다. cv19_001은 실제 문서 전체가 아니라 내부 표를 골라 사람 판정에서 partial이 됐습니다.</p></details>
+          <details><summary>네 꼭짓점을 왜 직접 정렬했나요?</summary><p>투시 변환은 원본과 목적지 점의 대응 순서가 정확해야 합니다. 외부 기하 라이브러리 없이 중심 각도, x+y 동률 규칙, 볼록성과 면적 검증을 NumPy로 직접 구현했습니다.</p></details>
+          <details><summary>규칙 기반 방식의 가장 큰 한계는 무엇인가요?</summary><p>한 조건에 맞춘 파라미터가 다른 조건과 충돌한다는 점입니다. 조명·배경·원근·가림 조합이 늘어날수록 예외 규칙과 테스트 경우가 급격히 증가합니다.</p></details>
+          <details><summary>딥러닝을 쓴다면 무엇을 학습할 수 있나요?</summary><p>문서 영역 마스크, 네 꼭짓점 좌표, 또는 윤곽선 후보가 실제 문서인지에 대한 점수를 학습할 수 있습니다. 하지만 현재 20장은 너무 적고 별도의 정답 라벨과 데이터 분리가 필요합니다.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-grid">
+      <div><h3>설명 흐름 추천</h3><p class="soft">문제 → 데이터 → 파이프라인 → 핵심 개념 → 평가 → 실패 → 한계 → 개선 순서로 설명하면 구현과 분석이 자연스럽게 연결됩니다.</p><a class="back-top" href="#top">맨 위로 ↑</a></div>
+      <div><h3>상세 자료</h3><div class="link-list"><a href="README.md">README</a><a href="reports/concepts_guide.md">개념 가이드</a><a href="reports/final_analysis_report.md">최종 분석</a><a href="reports/evaluation_report.md">평가 보고서</a><a href="reports/final_qa_report.md">최종 QA</a><a href="reports/requirements_traceability.md">요구사항 추적</a></div></div>
+    </div>
+  </footer>
+
+  <script>
+    const root = document.documentElement;
+    const themeButton = document.getElementById('themeButton');
+    const savedTheme = localStorage.getItem('mission-theme');
+    if (savedTheme === 'dark') root.dataset.theme = 'dark';
+    themeButton.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next === 'dark' ? 'dark' : '';
+      localStorage.setItem('mission-theme', next);
+    });
+
+    const progress = document.getElementById('scrollProgress');
+    const updateProgress = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? window.scrollY / max : 0;
+      progress.style.width = `${Math.min(100, Math.max(0, ratio * 100))}%`;
+    };
+    document.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    const stages = {
+      original: { src: 'outputs/evaluation/items/cv19_005/01_original.png', alt: '원본 입력 이미지', tag: 'INPUT', title: '원본 이미지', description: '스마트폰으로 촬영한 BGR 이미지입니다. 문서 외에도 배경과 원근 왜곡이 포함되어 있습니다.', check: '문서 전체가 프레임 안에 있고 네 모서리를 추정할 단서가 있는지 봅니다.' },
+      gray: { src: 'outputs/evaluation/items/cv19_005/02_grayscale.png', alt: '그레이스케일 변환 이미지', tag: 'PREPROCESS', title: 'Grayscale 변환', description: 'BGR 세 채널을 하나의 밝기 채널로 줄입니다. 경계 검출에 필요한 밝기 변화에 집중할 수 있습니다.', check: '문서와 배경 사이에 충분한 밝기 차이가 남아 있는지 확인합니다.' },
+      blur: { src: 'outputs/evaluation/items/cv19_005/03_blurred.png', alt: '가우시안 블러 이미지', tag: 'DENOISE', title: 'Gaussian blur', description: '5×5 커널로 작은 노이즈와 글자 내부의 세밀한 변화를 부드럽게 만듭니다.', check: '작은 잡음은 줄면서 문서 바깥 경계가 지나치게 흐려지지 않았는지 봅니다.' },
+      edge: { src: 'outputs/evaluation/items/cv19_005/04_edges.png', alt: 'Canny 엣지 이미지', tag: 'EDGE', title: 'Canny edge', description: 'low 50, high 150의 이중 임계값으로 강한 엣지와 연결된 약한 엣지를 남깁니다.', check: '문서의 네 변이 보이고 가능한 한 서로 연결되어 있는지 확인합니다.' },
+      contour: { src: 'outputs/evaluation/items/cv19_005/05_contour_overlay.png', alt: '검출된 문서 윤곽선 오버레이', tag: 'DETECTION', title: '문서 사각형 선택', description: 'Closing 후 윤곽선을 면적순으로 검사해 4점·볼록·면적 기준을 만족하는 후보를 빨간 선으로 표시합니다.', check: '빨간 사각형이 내부 표나 배경이 아니라 문서 전체를 감싸는지 봅니다.' },
+      warp: { src: 'outputs/evaluation/items/cv19_005/06_warped.png', alt: '투시 변환된 문서', tag: 'GEOMETRY', title: 'Perspective transform', description: '정렬된 네 꼭짓점을 직사각형 네 점에 대응시켜 비스듬한 문서를 정면처럼 폅니다.', check: '내용이 뒤집히거나 잘리지 않았고 종횡비가 자연스러운지 확인합니다.' },
+      final: { src: 'outputs/evaluation/items/cv19_005/07_final.png', alt: '적응형 이진화된 최종 스캔본', tag: 'OUTPUT', title: '최종 흑백 스캔본', description: '21×21 지역 Gaussian 평균과 C=10을 사용해 조명 차이를 줄이고 흑백 결과를 만듭니다.', check: '글자가 보존되고 그림자·배경 얼룩이 과도하게 남지 않았는지 확인합니다.' }
+    };
+    const stageImage = document.getElementById('stageImage');
+    const stageTag = document.getElementById('stageTag');
+    const stageTitle = document.getElementById('stageTitle');
+    const stageDescription = document.getElementById('stageDescription');
+    const stageCheck = document.getElementById('stageCheck');
+    document.querySelectorAll('.stage-btn').forEach(button => {
+      button.addEventListener('click', () => {
+        const stage = stages[button.dataset.stage];
+        document.querySelectorAll('.stage-btn').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+        stageImage.src = stage.src; stageImage.alt = stage.alt; stageTag.textContent = stage.tag;
+        stageTitle.textContent = stage.title; stageDescription.textContent = stage.description; stageCheck.textContent = stage.check;
+      });
+    });
+
+    const blurRange = document.getElementById('blurRange');
+    const cannyRange = document.getElementById('cannyRange');
+    const areaRange = document.getElementById('areaRange');
+    const epsilonRange = document.getElementById('epsilonRange');
+    const qualitative = value => value < 34 ? '낮음' : value < 67 ? '보통' : '높음';
+    function updateSimulator() {
+      const blur = Number(blurRange.value);
+      const sensitivity = Number(cannyRange.value);
+      const area = Number(areaRange.value);
+      const epsilon = Number(epsilonRange.value);
+      const edge = Math.max(8, Math.min(94, 84 - blur * 3 + sensitivity * 7));
+      const noise = Math.max(5, Math.min(95, 18 - blur * 2 + sensitivity * 15 + epsilon * 2));
+      const miss = Math.max(4, Math.min(96, area * 2.7 + blur * 2 - sensitivity * 5));
+      const cannyLabels = { 1: '매우 낮음 · 높은 임계값', 2: '낮음', 3: '중간 · 50/150', 4: '높음', 5: '매우 높음 · 낮은 임계값' };
+      document.getElementById('blurValue').textContent = blur;
+      document.getElementById('cannyValue').textContent = cannyLabels[sensitivity];
+      document.getElementById('areaValue').textContent = `${area}%`;
+      document.getElementById('epsilonValue').textContent = `${epsilon}%`;
+      document.getElementById('edgeFill').style.width = `${edge}%`;
+      document.getElementById('noiseFill').style.width = `${noise}%`;
+      document.getElementById('missFill').style.width = `${miss}%`;
+      document.getElementById('edgeText').textContent = qualitative(edge);
+      document.getElementById('noiseText').textContent = qualitative(noise);
+      document.getElementById('missText').textContent = qualitative(miss);
+      const notes = [];
+      if (blur >= 11) notes.push('강한 Blur는 작은 노이즈를 줄이지만 약한 문서 경계도 흐릴 수 있습니다.');
+      if (sensitivity >= 4) notes.push('낮은 Canny 임계값은 약한 경계와 배경 엣지를 함께 늘립니다.');
+      if (sensitivity <= 2) notes.push('높은 Canny 임계값은 결과를 단순화하지만 흐린 경계를 놓칠 수 있습니다.');
+      if (area >= 20) notes.push('높은 면적 기준은 작은 문서나 멀리 있는 문서를 제외할 수 있습니다.');
+      if (area <= 6) notes.push('낮은 면적 기준은 내부 표와 작은 배경 사각형 후보를 늘립니다.');
+      if (epsilon >= 6) notes.push('큰 근사 오차는 복잡한 윤곽선을 쉽게 사각형으로 단순화할 수 있습니다.');
+      document.getElementById('simNote').textContent = notes[0] || '기본값은 노이즈 억제와 문서 경계 보존 사이의 출발점입니다. 이미지 조건에 따라 최적값은 달라집니다.';
+    }
+    [blurRange, cannyRange, areaRange, epsilonRange].forEach(input => input.addEventListener('input', updateSimulator));
+    updateSimulator();
+  </script>
+</body>
+</html>

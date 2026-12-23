@@ -1,0 +1,2 @@
+# Phase 08 PDF export dependency
+Pillow>=9

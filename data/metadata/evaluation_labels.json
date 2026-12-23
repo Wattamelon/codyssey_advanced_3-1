@@ -1,0 +1,127 @@
+{
+  "review_policy": "success requires correct four document corners and a complete rectified document; partial is reported separately but counted as official failure",
+  "reviewed_at": "2026-12-22",
+  "records": [
+    {
+      "id": "cv19_001",
+      "label": "partial",
+      "failure_reasons": ["wrong_region", "internal_table_selected", "document_cropped"],
+      "notes": "자동 검출은 내부 거래 표를 선택했다. 표는 판독 가능하지만 문서 전체가 아니므로 엄격한 성공 기준에는 실패다."
+    },
+    {
+      "id": "cv19_002",
+      "label": "failure",
+      "failure_reasons": ["no_quadrilateral", "wrinkled", "clutter", "curved_document"],
+      "notes": "심한 구김과 주변 물체 때문에 닫힌 4점 외곽선이 만들어지지 않았다."
+    },
+    {
+      "id": "cv19_003",
+      "label": "failure",
+      "failure_reasons": ["no_quadrilateral", "wrinkled", "clutter"],
+      "notes": "기본값에서 미검출됐다. 낮은 임계값은 이미지 프레임과 배경을 문서로 오검출했다."
+    },
+    {
+      "id": "cv19_004",
+      "label": "success",
+      "failure_reasons": [],
+      "notes": "구겨진 문서의 네 외곽점이 올바르게 선택되고 전체 문서가 직사각형으로 변환됐다."
+    },
+    {
+      "id": "cv19_005",
+      "label": "success",
+      "failure_reasons": [],
+      "notes": "문서 전체 외곽선과 변환 결과가 올바르다."
+    },
+    {
+      "id": "cv19_006",
+      "label": "success",
+      "failure_reasons": [],
+      "notes": "복잡한 목재 배경에서도 영수증 전체가 올바르게 검출됐다."
+    },
+    {
+      "id": "cv19_007",
+      "label": "failure",
+      "failure_reasons": ["no_quadrilateral", "shadow", "uneven_lighting", "curved_document"],
+      "notes": "직사광과 그림자, 휘어진 영수증 경계 때문에 기본 및 제한된 조정 범위에서 후보가 없었다."
+    },
+    {
+      "id": "cv19_008",
+      "label": "failure",
+      "failure_reasons": ["no_quadrilateral", "low_boundary_contrast", "rotated"],
+      "notes": "기본값에서는 미검출됐다. 낮은 Canny 임계값에서는 올바르게 복구되지만 기본 파라미터 평가에서는 실패다."
+    },
+    {
+      "id": "cv19_009",
+      "label": "failure",
+      "failure_reasons": ["no_quadrilateral", "shadow", "partial_occlusion"],
+      "notes": "강한 그림자와 클립 가림으로 문서 외곽선이 닫히지 않았다."
+    },
+    {
+      "id": "cv19_010",
+      "label": "failure",
+      "failure_reasons": ["no_quadrilateral", "partial_occlusion", "clutter"],
+      "notes": "펜과 손의 부분 가림 및 복잡한 배경에서 사각형 후보를 만들지 못했다."
+    },
+    {
+      "id": "cv19_011",
+      "label": "success",
+      "failure_reasons": [],
+      "notes": "정면 테스트 페이지의 전체 외곽선과 변환이 올바르다."
+    },
+    {
+      "id": "cv19_012",
+      "label": "success",
+      "failure_reasons": [],
+      "notes": "영수증 전체가 정확하게 검출되고 반듯하게 변환됐다."
+    },
+    {
+      "id": "cv19_013",
+      "label": "failure",
+      "failure_reasons": ["no_quadrilateral", "shadow", "strong_perspective"],
+      "notes": "그림자 경계와 원근 왜곡으로 문서 외곽선이 4점 후보가 되지 못했다."
+    },
+    {
+      "id": "cv19_014",
+      "label": "success",
+      "failure_reasons": [],
+      "notes": "강한 원근의 명함 네 점과 전체 영역이 올바르게 검출됐다. 결과 방향은 90도 회전됐지만 성공 기준의 전체 직사각형 변환을 만족한다."
+    },
+    {
+      "id": "cv19_015",
+      "label": "failure",
+      "failure_reasons": ["no_quadrilateral", "reflection", "patterned_background", "strong_perspective"],
+      "notes": "코팅 반사와 강한 배경 무늬가 문서 경계와 경쟁해 후보를 만들지 못했다."
+    },
+    {
+      "id": "cv19_016",
+      "label": "failure",
+      "failure_reasons": ["no_quadrilateral", "shadow", "uneven_lighting"],
+      "notes": "직사광 그림자 경계 때문에 문서 외곽선이 안정적인 사각형으로 이어지지 않았다."
+    },
+    {
+      "id": "cv19_017",
+      "label": "failure",
+      "failure_reasons": ["no_quadrilateral", "frame_touching", "missing_outer_contrast"],
+      "notes": "문서가 이미지 프레임을 거의 채워 외곽 배경 대비가 없고 닫힌 외곽선 후보가 생기지 않았다."
+    },
+    {
+      "id": "cv19_018",
+      "label": "failure",
+      "failure_reasons": ["no_quadrilateral", "shadow", "false_frame_detection"],
+      "notes": "기본값에서 미검출됐다. 낮은 임계값은 문서가 아니라 이미지 프레임을 선택했다."
+    },
+    {
+      "id": "cv19_019",
+      "label": "success",
+      "failure_reasons": [],
+      "notes": "문서 전체 외곽선과 변환 결과가 올바르다."
+    },
+    {
+      "id": "cv19_020",
+      "label": "failure",
+      "failure_reasons": ["no_quadrilateral", "multiple_documents", "collage", "clutter"],
+      "notes": "8개 장면을 합친 콜라주라 단일 문서 외곽선을 선택하지 못했다."
+    }
+  ]
+}
+

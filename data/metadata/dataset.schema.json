@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/document-scanner/dataset.schema.json",
+  "title": "Document scanner dataset metadata",
+  "type": "object",
+  "required": ["schema_version", "dataset_name", "records"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "dataset_name": {"type": "string", "minLength": 1},
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/record"}
+    }
+  },
+  "$defs": {
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "path", "source", "difficulty", "evaluation_group",
+        "lighting", "shadow", "angle_bin", "background_complexity",
+        "tags", "width", "height", "observation_method", "notes"
+      ],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9_-]+$"},
+        "path": {"type": "string", "minLength": 1},
+        "source": {"enum": ["standard_dataset", "self_captured"]},
+        "difficulty": {"enum": ["easy", "hard"]},
+        "evaluation_group": {
+          "enum": ["simple", "shadow", "steep_angle", "complex_background"]
+        },
+        "lighting": {"enum": ["uniform", "mixed", "dim", "bright"]},
+        "shadow": {"enum": ["none", "mild", "strong"]},
+        "angle_bin": {"enum": ["frontal", "under_15", "15_to_45", "over_45"]},
+        "background_complexity": {"enum": ["simple", "moderate", "complex"]},
+        "tags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "shadow", "wrinkled", "partial_occlusion", "reflection", "glare",
+              "clutter", "patterned_background", "cropped_document", "collage",
+              "strong_perspective", "rotated", "uneven_lighting", "curved_document"
+            ]
+          }
+        },
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "observation_method": {"enum": ["visual_review", "capture_record"]},
+        "notes": {"type": "string"}
+      }
+    }
+  }
+}
+
